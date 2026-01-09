@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام أفردكس لإدارة الشحن | Everdex IMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library for Image Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Font: Tajawal only for consistent look -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f1f5f9; /* Slate-100 */
+        }
+        
+        /* Consistent Font for numbers - Clean & Soft */
+        .font-nums {
+            font-family: 'Tajawal', sans-serif; /* Use same font as text */
+            font-weight: 700; /* Bold for emphasis */
+        }
+
+        /* Professional transitions */
+        .btn-primary {
+            transition: all 0.2s ease;
+        }
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        /* Custom Scrollbar for dashboards */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* City Tag Style */
+        .city-tag {
+            background: #e2e8f0;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+        /* Frozen item style */
+        .frozen-item {
+            opacity: 0.6;
+            background-color: #f3f4f6;
+        }
+
+        /* --- Capture Mode Styling (Professional Invoice Look) --- */
+        .capture-mode {
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            background: white !important;
+            width: 800px !important; /* Force fixed width */
+            margin: 0 auto;
+            direction: rtl !important;
+            text-align: right !important;
+            font-family: 'Tajawal', sans-serif !important;
+        }
+        /* Header Styling - Matching System Header (Dark) */
+        .capture-mode .export-header {
+            background: #0f172a !important; /* Slate-900 */
+            padding: 0 !important;
+            margin-bottom: 20px !important;
+            color: white !important;
+            display: flex !important; /* Ensure flex display on capture */
+        }
+        .capture-mode .header-top-strip {
+            height: 6px;
+            background-color: #1c847d;
+            width: 100%;
+        }
+        .capture-mode .header-content {
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        
+        /* Force Text Colors in Header during Capture */
+        .capture-mode .header-content h1, 
+        .capture-mode .header-content span.main-title {
+            color: white !important;
+        }
+        .capture-mode .header-content p.sub-title {
+            color: #94a3b8 !important; /* Slate-400 */
+        }
+        
+        /* Body Styling */
+        .capture-mode .invoice-body {
+            padding: 20px 40px !important;
+        }
+
+        /* Footer Styling */
+        .capture-mode .export-footer {
+            background: #f8fafc !important;
+            border-top: 1px solid #e2e8f0 !important;
+            padding: 20px !important;
+            text-align: center !important; /* Centered Footer */
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Table Styling - STRICT CENTERED CONTENT */
+        .capture-mode .quote-table-header {
+            background-color: #f1f5f9 !important;
+            color: #475569 !important;
+            border-bottom: 2px solid #cbd5e1;
+            font-size: 0.9rem !important; /* Unified Size */
+            padding: 20px 25px !important; /* More breathing room in header */
+        }
+        
+        /* Force grid children to center */
+        .capture-mode .quote-table-header > div,
+        .capture-mode .quote-row > div {
+            text-align: center !important;
+            justify-content: center !important;
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important; /* Ensure it takes full width of grid cell */
+        }
+
+        .capture-mode .quote-row {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 25px 25px !important; /* Significantly increased Padding for Rows in Image */
+            font-size: 0.9rem !important; /* Unified Size */
+        }
+        
+        /* Total Section */
+        .capture-mode .total-section {
+            background: #1c847d !important;
+            color: white !important;
+            border-radius: 6px !important;
+            padding: 20px 25px !important;
+            margin-top: 30px !important;
+        }
+        .capture-mode .total-label {
+            color: rgba(255,255,255,0.9) !important;
+            font-size: 1rem !important;
+        }
+        .capture-mode .total-value {
+            color: white !important;
+            font-size: 1.8rem !important;
+        }
+        /* System UI Specific Padding Fix */
+        .sys-row-padding {
+            padding-left: 1.5rem !important;
+            padding-right: 1.5rem !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <!-- Professional Navbar -->
+    <header class="bg-slate-900 border-b border-slate-700 sticky top-0 z-50 shadow-md">
+        <div class="container mx-auto px-6 h-16 flex items-center justify-between">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div>
+                    <h1 class="text-lg font-bold text-white tracking-wide">أفردكس <span class="font-light text-slate-400 text-sm">للخدمات اللوجستية</span></h1>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-widest">Afrdex Logistics System</p>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center gap-2 text-xs text-slate-400 bg-slate-800 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    النظام متصل
+                </div>
+                <button onclick="window.location.reload()" class="text-xs text-slate-300 hover:text-white hover:bg-slate-800 px-3 py-2 rounded transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <span>تحديث النظام</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Dashboard -->
+    <main class="flex-grow container mx-auto px-4 py-8 grid lg:grid-cols-12 gap-6">
+
+        <!-- ==============================
+             LEFT PANEL: ADMIN CONTROLS
+             ============================== -->
+        <div class="lg:col-span-5 space-y-6">
+            <!-- Admin Card -->
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                    <h2 class="font-bold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-[#1c847d]"></i>
+                        إعدادات التسعير والوجهات
+                    </h2>
+                    <span class="text-[10px] bg-[#1c847d] text-white px-2 py-0.5 rounded font-bold">Admin Only</span>
+                </div>
+
+                <div class="p-6">
+                    <form id="addRouteForm" onsubmit="handleRouteSubmit(event)" class="space-y-5">
+                        <input type="hidden" id="editModeId" value="">
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="col-span-2">
+                                <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase">اسم الدولة / الوجهة</label>
+                                <input type="text" id="adminCountry" placeholder="مثال: الفلبين" required 
+                                    class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-md focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none text-sm transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase">طريقة الشحن</label>
+                                <select id="adminType" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-md outline-none text-sm focus:border-blue-600">
+                                    <option value="بحري">بحري (Sea)</option>
+                                    <option value="جوي">جوي (Air)</option>
+                                    <option value="بري">بري (Land)</option>
+                                </select>
+                            </div>
+
+                           <div>
+    <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase">
+        الحد الأدنى (Kg)
+    </label>
+    <input type="number" id="adminMinWeight" value="1" min="0.1" step="0.1" required
+        class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-md outline-none text-sm focus:border-blue-600">
+</div>
+</div>
+
+<div class="bg-[#e6f4f3]/60 rounded-md p-4 border border-[#bfe3e0] grid grid-cols-2 gap-4">
+    <div>
+        <label class="block text-xs font-bold text-[#1c847d] mb-1.5">
+            سعر الكيلو (SAR)
+        </label>
+        <div class="relative">
+            <input type="number" id="adminPriceKg" placeholder="0.00" step="0.01" required
+                class="w-full pl-3 pr-8 py-2 bg-white border border-[#bfe3e0] rounded text-sm focus:border-blue-500 outline-none font-medium font-nums">
+            <span class="absolute left-2 top-2 text-xs text-[#1c847d]">ر.س</span>
+        </div>
+    </div>
+
+    <div>
+        <label class="block text-xs font-bold text-[#1c847d] mb-1.5">
+            رسوم البوليصة (SAR)
+        </label>
+        <div class="relative">
+            <input type="number" id="adminPolicyFee" placeholder="0.00" step="0.01" required
+                class="w-full pl-3 pr-8 py-2 bg-white border border-[#bfe3e0] rounded text-sm focus:border-blue-500 outline-none font-medium font-nums">
+            <span class="absolute left-2 top-2 text-xs text-[#1c847d]">ر.س</span>
+        </div>
+    </div>
+</div>
+
+                        <!-- Logistics Details -->
+                        <div class="grid grid-cols-1 gap-4">
+                            <!-- Ports Management (Dynamic) -->
+                            <div class="bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <label class="block text-xs font-semibold text-slate-500 mb-2 uppercase">تعريف المنافذ (مطارات / موانئ)</label>
+                                <div class="flex gap-2 mb-2">
+                                    <input type="text" id="tempPortName" placeholder="الاسم (مثال: مطار دبي)" class="flex-1 px-3 py-1.5 border border-slate-300 rounded text-sm outline-none focus:border-blue-500">
+                                    <input type="number" id="tempPortFee" placeholder="السعر (اختياري)" class="w-24 px-3 py-1.5 border border-slate-300 rounded text-sm outline-none focus:border-blue-500 font-nums">
+                                    <button type="button" onclick="addPortToTemp()" class="bg-slate-700 text-white px-3 rounded text-sm hover:bg-slate-800 transition"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                                <div id="tempPortsList" class="flex flex-wrap gap-2 min-h-[25px] p-1"></div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase">المدة المتوقعة</label>
+                                <input type="text" id="adminDuration" placeholder="مثال: 12-15 يوم عمل" required 
+                                    class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-md outline-none text-sm focus:border-blue-600">
+                            </div>
+                        </div>
+
+                        <!-- Door to Door -->
+                        <div class="border-t border-slate-100 pt-4">
+                            <label class="flex items-center gap-3 cursor-pointer mb-3 group">
+                                <div class="relative">
+                                    <input type="checkbox" id="hasDoorDelivery" class="peer sr-only" onchange="toggleCitiesSection()">
+                                    <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                                </div>
+                                <span class="text-sm font-medium text-slate-700 group-hover:text-blue-700 transition">تفعيل خدمة "من الباب للباب" (إضافة مدن)</span>
+                            </label>
+
+                            <div id="citiesSection" class="hidden bg-slate-50 p-4 rounded-md border border-slate-200 space-y-3 animate-fade-up">
+                                <p class="text-xs text-slate-500 flex items-center gap-1"><i class="fa-solid fa-circle-info"></i> تعريف المناطق وأسعار التوصيل (سعر الكيلو للمدينة)</p>
+                                
+                                <div class="flex gap-2">
+                                    <input type="text" id="tempCityName" placeholder="المدينة (مثال: سيبو)" class="flex-1 px-3 py-1.5 border border-slate-300 rounded text-sm outline-none focus:border-blue-500">
+                                    <input type="number" id="tempCityFee" placeholder="سعر الكيلو" class="w-24 px-3 py-1.5 border border-slate-300 rounded text-sm outline-none focus:border-blue-500 font-nums">
+                                    <button type="button" onclick="addCityToTemp()" class="bg-slate-700 text-white px-3 rounded text-sm hover:bg-slate-800 transition"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+
+                                <div id="tempCitiesList" class="flex flex-wrap gap-2 min-h-[30px] p-2 bg-white rounded border border-slate-100">
+                                    <!-- Tags injected here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="btn-primary w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-3 rounded-md shadow-lg shadow-slate-200 flex items-center justify-center gap-2 text-sm mt-2">
+                            <i class="fa-regular fa-floppy-disk"></i>
+                            <span id="submitBtnText">حفظ البيانات في النظام</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Database Preview -->
+            <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
+                <div class="flex justify-between items-end border-b border-slate-100 pb-2 mb-3">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">قاعدة البيانات النشطة</h3>
+                    <span id="routesCount" class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-600 font-nums">0 records</span>
+                </div>
+                <div id="routesList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll pr-1">
+                    <div class="text-center py-6">
+                        <i class="fa-solid fa-database text-slate-200 text-3xl mb-2 block"></i>
+                        <p class="text-xs text-slate-400">بانتظار إدخال البيانات...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ==============================
+             RIGHT PANEL: CLIENT CALCULATOR
+             ============================== -->
+        <div class="lg:col-span-7">
+            <div class="sticky top-24 space-y-6">
+                
+                <!-- Client View Card -->
+                <div class="bg-white rounded-lg shadow-lg border border-slate-200 overflow-hidden">
+                    
+                    <!-- Header -->
+                    <div class="bg-[#1c847d] p-6 text-white flex justify-between items-start">
+                        <div>
+                            <h2 class="text-xl font-bold mb-1">محاكاة عرض السعر</h2>
+                            <p class="text-blue-100 text-sm font-light">استخدم هذه الواجهة لحساب التكلفة التقديرية للعميل.</p>
+                        </div>
+                        <i class="fa-solid fa-calculator text-4xl text-white opacity-20"></i>
+                    </div>
+
+                    <div class="p-8">
+                        <!-- Inputs Grid -->
+                        <div class="grid md:grid-cols-2 gap-6 mb-8">
+                            
+                            <!-- Destination Select -->
+<div class="col-span-2 md:col-span-1">
+    <label class="block text-sm font-bold text-slate-700 mb-2">وجهة الشحن</label>
+    <div class="relative">
+        <select id="clientRoute" onchange="onRouteChanged()" class="w-full pl-4 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#bfe3e0] outline-none appearance-none text-slate-700 font-medium cursor-pointer transition">
+            <option value="">-- حدد الوجهة --</option>
+        </select>
+        <i class="fa-solid fa-chevron-down absolute left-4 top-4 text-slate-400 pointer-events-none text-xs"></i>
+    </div>
+</div>
+
+
+
+                            <!-- Weight Input -->
+                            <div class="col-span-2 md:col-span-1">
+    <label class="block text-sm font-bold text-slate-700 mb-2">الوزن الفعلي (Gross Weight)</label>
+    <div class="relative group">
+        <input type="number" id="clientWeight" placeholder="0.0" 
+            class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#bfe3e0] outline-none text-slate-700 font-bold transition font-nums"
+            oninput="calculate()">
+        <div class="absolute left-0 top-0 bottom-0 w-10 bg-slate-200 border-r border-slate-300 rounded-l-lg flex items-center justify-center text-xs font-bold text-slate-500">
+            KG
+        </div>
+    </div>
+    <p id="minWeightMsg" class="text-[11px] text-amber-600 mt-1.5 hidden flex items-center gap-1 font-medium">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>سيتم احتساب الحد الأدنى للوزن لهذه الوجهة.</span>
+    </p>
+</div>
+
+
+                            <!-- Port Selection (Dynamic) -->
+                            <div id="clientPortDiv" class="col-span-2 hidden animate-fade-up">
+                                <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                    <label class="block text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                                        <i class="fa-solid fa-anchor"></i>
+                                        استلام من الميناء / المطار (Port/Airport)
+                                    </label>
+                                    <div class="relative">
+                                        <select id="clientPort" onchange="onPortSelected()" class="w-full pl-4 pr-10 py-2.5 bg-white border border-gray-300 rounded text-slate-800 focus:border-blue-500 outline-none text-sm font-medium">
+                                            <option value="">-- اختر منفذ الوصول --</option>
+                                        </select>
+                                        <i class="fa-solid fa-plane-arrival absolute left-4 top-3.5 text-gray-400 pointer-events-none text-xs"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- City Dropdown (Dynamic) -->
+                          <div id="clientCityDiv" class="col-span-2 hidden animate-fade-up">
+    <div class="bg-[#e6f4f3] p-4 rounded-lg border border-[#bfe3e0]">
+        <label class="block text-sm font-bold text-[#1c847d] mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-truck-fast"></i>
+            خدمة التوصيل الداخلي (Door Delivery)
+        </label>
+        <div class="relative">
+            <select id="clientCity" onchange="onCitySelected()" class="w-full pl-4 pr-10 py-2.5 bg-white border border-[#bfe3e0] rounded text-[#1c847d] focus:border-[#1c847d] outline-none text-sm font-medium">
+                <option value="0">-- اختر المدينة / المنطقة --</option>
+            </select>
+            <i class="fa-solid fa-map-pin absolute left-4 top-3.5 text-[#bfe3e0] pointer-events-none text-xs"></i>
+        </div>
+        <p class="text-[10px] text-[#1c847d] mt-2">
+            * يتم احتساب التكلفة بناءً على سعر الكيلو للمدينة المحددة.
+        </p>
+    </div>
+</div>
+
+
+                            <!-- Additional Services -->
+                            <div class="col-span-2 border-t border-dashed border-slate-200 pt-6 mt-2">
+                                <h3 class="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-list-check text-[#1c847d]"></i>
+                                    خدمات إضافية (اختياري)
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">رسوم استلام شحنة (Pickup)</label>
+                                        <div class="relative">
+                                            <input type="number" id="servicePickup" placeholder="0" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm font-nums" oninput="calculate()">
+                                            <span class="absolute left-2 top-2 text-xs text-slate-400">ريال</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">رسوم تغليف (Packaging)</label>
+                                        <div class="relative">
+                                            <input type="number" id="servicePackaging" placeholder="0" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm font-nums" oninput="calculate()">
+                                            <span class="absolute left-2 top-2 text-xs text-slate-400">ريال</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-slate-500 mb-1">رسوم كرتون شحن (Carton)</label>
+                                        <div class="relative">
+                                            <input type="number" id="serviceCarton" placeholder="0" class="w-full px-3 py-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 outline-none text-sm font-nums" oninput="calculate()">
+                                            <span class="absolute left-2 top-2 text-xs text-slate-400">ريال</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quote Ticket (The Result) - CAPTURE ZONE -->
+                        <div id="resultCard" class="bg-white rounded-xl border border-slate-200 shadow-md transition-all duration-300 opacity-60 pointer-events-none grayscale relative overflow-hidden dir-rtl">
+                            
+                            <!-- PROFESSIONAL CAPTURE HEADER (UPDATED - SAME AS SYSTEM HEADER) -->
+                            <div class="hidden export-header flex-col w-full">
+                                <div class="header-top-strip"></div>
+                                <div class="header-content">
+                                    <div class="flex flex-col items-start justify-center">
+                                        <!-- Same Exact Text and Style as System Header (but larger for invoice) -->
+                                        <h1 class="text-3xl font-bold tracking-normal main-title">
+                                            أفردكس <span class="font-light text-slate-300">للخدمات اللوجستية</span>
+                                        </h1>
+                                        <p class="text-sm uppercase tracking-widest mt-1 sub-title">Afrdex Logistics System</p>
+                                    </div>
+                                    <!-- Date Box (Dark themed to match header) -->
+                                    <div class="text-left bg-slate-800 px-5 py-3 rounded border border-slate-700 text-center">
+                                        <p class="text-sm font-bold text-slate-200 uppercase mb-1">عرض سعر / Quotation</p>
+                                        <p class="text-xs text-slate-400 font-nums dir-ltr" id="exportDate"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Screen Header (Hidden during capture) -->
+                            <div class="screen-only bg-slate-50 border-b border-slate-100 px-5 py-3 flex justify-between items-center">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">تفاصيل العرض</span>
+                                <span class="text-xs font-mono text-slate-400">#QUOTE-PREVIEW</span>
+                            </div>
+
+                            <div class="invoice-body p-8 bg-white min-h-[200px]">
+                                <!-- Info Grid -->
+                                <div class="grid grid-cols-3 gap-4 mb-8">
+                                    <div class="p-3 bg-slate-50 rounded border border-slate-100 text-center"> 
+                                        <p class="text-xs text-slate-500 font-bold mb-1">الوجهة / Destination</p>
+                                        <h3 id="resLocation" class="font-bold text-slate-800 text-sm leading-tight">-</h3>
+                                    </div>
+                                    <div class="p-3 bg-slate-50 rounded border border-slate-100 text-center">
+                                        <p class="text-xs text-slate-500 font-bold mb-1">نقطة الوصول / Arrival Point</p>
+                                        <h3 id="resPort" class="font-bold text-slate-800 text-sm leading-tight">-</h3>
+                                    </div>
+                                    <div class="p-3 bg-slate-50 rounded border border-slate-100 text-center">
+                                        <p class="text-xs text-slate-500 font-bold mb-1">المدة / Duration</p>
+                                        <h3 id="resTime" class="font-bold text-slate-800 text-sm leading-tight dir-ltr">-</h3>
+                                    </div>
+                                </div>
+
+                                <!-- Professional Table -->
+                                <div class="mb-8 border border-slate-200 rounded overflow-hidden">
+                                    <!-- Centered Headers -->
+                                    <div class="quote-table-header grid grid-cols-12 p-3 py-4 px-6 font-bold text-center">
+                                        <div class="col-span-7 flex justify-center items-center">الوصف / Description</div>
+                                        <div class="col-span-5 flex justify-center items-center">القيمة / Value</div>
+                                    </div>
+                                    
+                                    <div class="quote-row grid grid-cols-12 items-center py-4 px-6 sys-row-padding">
+                                        <div class="col-span-7 font-medium text-slate-700 text-center flex justify-center">الوزن المحتسب / Chargeable Weight</div>
+                                        <div id="resWeight" class="col-span-5 font-bold text-slate-800 font-nums text-center flex justify-center">-</div>
+                                    </div>
+                                    
+                                    <div class="quote-row grid grid-cols-12 items-center bg-slate-50 py-4 px-6 sys-row-padding">
+                                        <div class="col-span-7 font-medium text-slate-700 text-center flex justify-center">سعر الوحدة / Unit Rate</div>
+                                        <div id="resRate" class="col-span-5 font-bold text-slate-800 font-nums text-center flex justify-center">-</div>
+                                    </div>
+
+                                    <div class="quote-row grid grid-cols-12 items-center py-4 px-6 sys-row-padding">
+                                        <div class="col-span-7 font-medium text-slate-700 text-center flex justify-center">رسوم البوليصة / Policy Fee</div>
+                                        <div id="resPolicy" class="col-span-5 font-bold text-slate-800 font-nums text-center flex justify-center">-</div>
+                                    </div>
+
+                                    <!-- Single Line for Additional Services (Hidden by default) -->
+                                    <div id="rowServices" class="quote-row grid grid-cols-12 items-center bg-slate-50 hidden py-4 px-6 sys-row-padding">
+                                        <div class="col-span-7 font-medium text-slate-700 text-center flex flex-col justify-center items-center">
+                                            <span>خدمات لوجستية إضافية / Additional Services</span>
+                                            <div id="servicesDetails" class="text-xs text-slate-500 font-normal mt-1"></div>
+                                        </div>
+                                        <div id="resServicesTotal" class="col-span-5 font-bold text-slate-800 font-nums text-center flex justify-center">0</div>
+                                    </div>
+                                </div>
+
+                                <!-- Total Section -->
+                                <div class="total-section flex justify-between items-center">
+                                    <div>
+                                        <p class="total-label font-bold">الإجمالي التقديري / Total Cost</p>
+                                    </div>
+                                    <div class="text-left">
+                                        <div class="flex items-baseline gap-2 justify-end dir-ltr">
+                                            <span class="text-sm font-bold opacity-80 text-white">SAR</span>
+                                            <span class="total-value font-bold font-nums" id="resTotal">0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4 text-[10px] text-slate-400 text-center dir-ltr font-nums" id="formulaDetails"></div>
+                            </div>
+                            
+                            <!-- CAPTURE FOOTER (CENTERED) -->
+                            <div class="hidden export-footer">
+                                <p class="text-sm font-bold text-slate-700">AFRDEX Logistics Systems</p>
+                                <p class="text-xs text-slate-500 mt-1 max-w-lg">
+                                    هذا العرض صالح لمدة 24 ساعة. الأسعار نهائية وتعتمد على الوزن عند الاستلام.
+                                    <br>
+                                    This quote is valid for 24 hours. Final prices subject to actual weight.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Export Button Area -->
+                        <div id="exportActionArea" class="hidden mt-6 text-center">
+                            <button onclick="downloadQuoteImage()" id="btnDownload" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl shadow-lg shadow-green-200 transition flex items-center justify-center gap-3 mx-auto text-sm font-bold active:scale-95 group">
+                                <i class="fa-brands fa-whatsapp text-xl group-hover:scale-110 transition"></i>
+                                <span>تحميل التسعيرة السريعة</span>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Helper Text -->
+                <div class="text-center">
+                    <p class="text-xs text-slate-400">
+                        &copy; <span id="year"></span> AFRDEX Logistics. All Rights Reserved.
+                        <br>Authorized Internal Use Only.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Logic -->
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Database
+        let routesDB = [];
+        let tempCities = [];
+        let tempPorts = []; // NEW: Array for Ports
+        let editingId = null; 
+
+        // UI Helpers
+        function toggleCitiesSection() {
+            const checkBox = document.getElementById('hasDoorDelivery');
+            const section = document.getElementById('citiesSection');
+            if (checkBox.checked) {
+                section.classList.remove('hidden');
+            } else {
+                section.classList.add('hidden');
+                tempCities = []; 
+                renderTempCities();
+            }
+        }
+
+        function addCityToTemp() {
+            const name = document.getElementById('tempCityName').value;
+            const fee = parseFloat(document.getElementById('tempCityFee').value);
+
+            if (name && !isNaN(fee)) {
+                tempCities.push({ name, fee });
+                document.getElementById('tempCityName').value = '';
+                document.getElementById('tempCityFee').value = '';
+                document.getElementById('tempCityName').focus();
+                renderTempCities();
+            }
+        }
+
+        function renderTempCities() {
+            const list = document.getElementById('tempCitiesList');
+            if(tempCities.length === 0) {
+                list.innerHTML = '<span class="text-xs text-slate-400 italic">لم تتم إضافة مدن بعد</span>';
+                return;
+            }
+            list.innerHTML = tempCities.map((city, idx) => `
+                <span class="tag-item animate-fade-up">
+                    <i class="fa-solid fa-map-pin text-xs"></i>
+                    ${city.name} (<span class="font-nums">${city.fee}</span> ريال)
+                    <button type="button" onclick="removeTempCity(${idx})" class="hover:text-red-600 ml-1 flex items-center justify-center w-4 h-4 rounded-full hover:bg-red-100 transition">×</button>
+                </span>
+            `).join('');
+        }
+
+        function removeTempCity(idx) {
+            tempCities.splice(idx, 1);
+            renderTempCities();
+        }
+
+        // --- NEW: PORT LOGIC ---
+        function addPortToTemp() {
+            const name = document.getElementById('tempPortName').value;
+            const fee = parseFloat(document.getElementById('tempPortFee').value); // Optional Fee
+
+            if (name) {
+                tempPorts.push({ name, fee: isNaN(fee) ? 0 : fee }); // Store 0 if no fee
+                document.getElementById('tempPortName').value = '';
+                document.getElementById('tempPortFee').value = '';
+                document.getElementById('tempPortName').focus();
+                renderTempPorts();
+            }
+        }
+
+        function renderTempPorts() {
+            const list = document.getElementById('tempPortsList');
+            if(tempPorts.length === 0) {
+                list.innerHTML = '<span class="text-xs text-slate-400 italic">لا توجد منافذ مضافة</span>';
+                return;
+            }
+            list.innerHTML = tempPorts.map((port, idx) => `
+                <span class="tag-item animate-fade-up bg-gray-100">
+                    <i class="fa-solid fa-anchor text-xs"></i>
+                    ${port.name}
+                    ${port.fee > 0 ? `(<span class="font-nums">${port.fee}</span>)` : ''}
+                    <button type="button" onclick="removeTempPort(${idx})" class="hover:text-red-600 ml-1 flex items-center justify-center w-4 h-4 rounded-full hover:bg-red-100 transition">×</button>
+                </span>
+            `).join('');
+        }
+
+        function removeTempPort(idx) {
+            tempPorts.splice(idx, 1);
+            renderTempPorts();
+        }
+
+        // Handle Add/Update Route
+        function handleRouteSubmit(e) {
+            e.preventDefault();
+
+            const country = document.getElementById('adminCountry').value;
+            const type = document.getElementById('adminType').value;
+            const minWeight = parseFloat(document.getElementById('adminMinWeight').value);
+            const priceKg = parseFloat(document.getElementById('adminPriceKg').value);
+            const policyFee = parseFloat(document.getElementById('adminPolicyFee').value);
+            const duration = document.getElementById('adminDuration').value;
+            const hasDoor = document.getElementById('hasDoorDelivery').checked;
+
+            const routeData = {
+                id: editingId ? editingId : Date.now(),
+                country, type, minWeight, priceKg, policyFee, duration,
+                ports: [...tempPorts], // Save ports
+                cities: hasDoor ? [...tempCities] : [],
+                active: true 
+            };
+
+            if (editingId) {
+                const index = routesDB.findIndex(r => r.id === editingId);
+                if (index !== -1) {
+                    routeData.active = routesDB[index].active; 
+                    routesDB[index] = routeData;
+                }
+                editingId = null;
+                document.getElementById('submitBtnText').innerText = "حفظ البيانات في النظام";
+                document.getElementById('submitBtn').classList.replace('bg-blue-800', 'bg-slate-800');
+            } else {
+                routesDB.push(routeData);
+            }
+
+            renderRoutesList();
+            updateCalculatorDropdown();
+            
+            document.getElementById('addRouteForm').reset();
+            document.getElementById('citiesSection').classList.add('hidden');
+            tempCities = [];
+            tempPorts = []; // Reset Ports
+            renderTempCities();
+            renderTempPorts();
+
+            const btn = document.querySelector('button[type="submit"]');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> تم الحفظ';
+            btn.classList.add('bg-green-600');
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.classList.remove('bg-green-600');
+            }, 1500);
+        }
+
+        // Route Actions
+        function editRoute(id) {
+            const route = routesDB.find(r => r.id === id);
+            if (!route) return;
+
+            document.getElementById('adminCountry').value = route.country;
+            document.getElementById('adminType').value = route.type;
+            document.getElementById('adminMinWeight').value = route.minWeight;
+            document.getElementById('adminPriceKg').value = route.priceKg;
+            document.getElementById('adminPolicyFee').value = route.policyFee;
+            document.getElementById('adminDuration').value = route.duration;
+            
+            // Load Ports
+            tempPorts = route.ports ? [...route.ports] : [];
+            renderTempPorts();
+
+            // Load Cities
+            if (route.cities && route.cities.length > 0) {
+                document.getElementById('hasDoorDelivery').checked = true;
+                document.getElementById('citiesSection').classList.remove('hidden');
+                tempCities = [...route.cities];
+                renderTempCities();
+            } else {
+                document.getElementById('hasDoorDelivery').checked = false;
+                document.getElementById('citiesSection').classList.add('hidden');
+                tempCities = [];
+                renderTempCities();
+            }
+
+            editingId = route.id;
+            document.getElementById('submitBtnText').innerText = "تحديث بيانات الوجهة";
+            document.getElementById('submitBtn').classList.replace('bg-slate-800', 'bg-blue-800');
+            
+            document.getElementById('addRouteForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleFreeze(id) {
+            const route = routesDB.find(r => r.id === id);
+            if (route) {
+                route.active = !route.active;
+                renderRoutesList();
+                updateCalculatorDropdown();
+            }
+        }
+
+        function removeRoute(id) {
+            if(confirm('هل أنت متأكد من حذف هذه الوجهة نهائياً؟')) {
+                routesDB = routesDB.filter(r => r.id !== id);
+                if (editingId === id) {
+                    editingId = null;
+                    document.getElementById('addRouteForm').reset();
+                    document.getElementById('submitBtnText').innerText = "حفظ البيانات في النظام";
+                }
+                renderRoutesList();
+                updateCalculatorDropdown();
+                document.getElementById('clientRoute').value = "";
+                document.getElementById('clientCityDiv').classList.add('hidden');
+                calculate();
+            }
+        }
+
+        function renderRoutesList() {
+            const list = document.getElementById('routesList');
+            const countSpan = document.getElementById('routesCount');
+            countSpan.innerText = `${routesDB.length} records`;
+
+            if (routesDB.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-6">
+                        <i class="fa-solid fa-database text-slate-200 text-3xl mb-2 block"></i>
+                        <p class="text-xs text-slate-400">بانتظار إدخال البيانات...</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            routesDB.forEach((route) => {
+                const activeClass = route.active ? '' : 'frozen-item';
+                const statusIcon = route.active ? '<i class="fa-solid fa-check text-green-500"></i>' : '<i class="fa-solid fa-lock text-slate-400"></i>';
+                
+                html += `
+                    <div class="flex justify-between items-center bg-white hover:bg-slate-50 p-3 rounded border border-slate-100 shadow-sm animate-fade-up transition group ${activeClass}">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs">${statusIcon}</span>
+                                <span class="font-bold text-slate-700 text-sm">${route.country}</span>
+                                <span class="text-[10px] bg-slate-200 text-slate-600 px-1.5 rounded">${route.type}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-1 font-mono">
+                                SAR <span class="font-nums">${route.priceKg}</span>/Kg • Min <span class="font-nums">${route.minWeight}</span>Kg
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="editRoute(${route.id})" title="تعديل" class="w-7 h-7 flex items-center justify-center rounded-full text-blue-500 hover:bg-blue-100 transition">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="toggleFreeze(${route.id})" title="${route.active ? 'تجميد' : 'تنشيط'}" class="w-7 h-7 flex items-center justify-center rounded-full text-slate-500 hover:bg-slate-200 transition">
+                                <i class="fa-solid ${route.active ? 'fa-pause' : 'fa-play'} text-xs"></i>
+                            </button>
+                            <button onclick="removeRoute(${route.id})" title="حذف" class="w-7 h-7 flex items-center justify-center rounded-full text-red-400 hover:bg-red-100 transition">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        function updateCalculatorDropdown() {
+            const select = document.getElementById('clientRoute');
+            const activeRoutes = routesDB.filter(r => r.active);
+            
+            if (activeRoutes.length === 0) {
+                select.innerHTML = '<option value="">-- قاعدة البيانات فارغة أو مجمدة --</option>';
+                select.disabled = true;
+                return;
+            }
+            select.disabled = false;
+            let html = '<option value="">-- اختر الوجهة --</option>';
+            activeRoutes.forEach(route => {
+                html += `<option value="${route.id}">${route.country} - ${route.type}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        function onRouteChanged() {
+            const routeId = document.getElementById('clientRoute').value;
+            const cityDiv = document.getElementById('clientCityDiv');
+            const citySelect = document.getElementById('clientCity');
+            const portDiv = document.getElementById('clientPortDiv');
+            const portSelect = document.getElementById('clientPort');
+            
+            // Reset
+            citySelect.innerHTML = '<option value="0">-- اختر المدينة / المنطقة --</option>';
+            portSelect.innerHTML = '<option value="">-- اختر منفذ الوصول --</option>';
+            
+            if (!routeId) {
+                cityDiv.classList.add('hidden');
+                portDiv.classList.add('hidden');
+                calculate();
+                return;
+            }
+
+            const route = routesDB.find(r => r.id == routeId);
+
+            // Populate Ports
+            if (route.ports && route.ports.length > 0) {
+                route.ports.forEach(port => {
+                    const option = document.createElement('option');
+                    // Store fee in value like: "Name|Fee" or just use name and lookup
+                    option.value = port.name;
+                    option.dataset.fee = port.fee;
+                    option.text = `${port.name}`;
+                    portSelect.appendChild(option);
+                });
+                portDiv.classList.remove('hidden');
+            } else {
+                portDiv.classList.add('hidden');
+            }
+
+            // Populate Cities
+            if (route.cities && route.cities.length > 0) {
+                route.cities.forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city.fee;
+                    option.text = `${city.name}`;
+                    citySelect.appendChild(option);
+                });
+                cityDiv.classList.remove('hidden');
+            } else {
+                cityDiv.classList.add('hidden');
+            }
+            calculate();
+        }
+
+        // Logic: Exclusive selection (City OR Port)
+        function onCitySelected() {
+            const cityVal = document.getElementById('clientCity').value;
+            if (cityVal !== "0") {
+                document.getElementById('clientPort').value = ""; // Reset port
+            }
+            calculate();
+        }
+
+        function onPortSelected() {
+            const portVal = document.getElementById('clientPort').value;
+            if (portVal !== "") {
+                document.getElementById('clientCity').value = "0"; // Reset city
+            }
+            calculate();
+        }
+
+        function calculate() {
+            const routeId = document.getElementById('clientRoute').value;
+            const weightInput = parseFloat(document.getElementById('clientWeight').value);
+            const cityFee = parseFloat(document.getElementById('clientCity').value) || 0;
+            const resultCard = document.getElementById('resultCard');
+            const exportArea = document.getElementById('exportActionArea');
+            const minWeightMsg = document.getElementById('minWeightMsg');
+            const formulaDetails = document.getElementById('formulaDetails');
+            
+            // Port logic
+            const portSelect = document.getElementById('clientPort');
+            const selectedPortName = portSelect.value;
+            let portFee = 0;
+            if (selectedPortName) {
+                const selectedOption = portSelect.options[portSelect.selectedIndex];
+                portFee = parseFloat(selectedOption.dataset.fee) || 0;
+            }
+
+            const pickupFee = parseFloat(document.getElementById('servicePickup').value) || 0;
+            const packagingFee = parseFloat(document.getElementById('servicePackaging').value) || 0;
+            const cartonFee = parseFloat(document.getElementById('serviceCarton').value) || 0;
+
+            const resWeight = document.getElementById('resWeight');
+            const resRate = document.getElementById('resRate');
+            const resPolicy = document.getElementById('resPolicy');
+            const resLocation = document.getElementById('resLocation');
+            const resPort = document.getElementById('resPort');
+            const resTime = document.getElementById('resTime');
+            const resTotal = document.getElementById('resTotal');
+
+            if (!routeId) {
+                resultCard.classList.add('opacity-60', 'pointer-events-none', 'grayscale');
+                resultCard.classList.remove('ring-2', 'ring-blue-500');
+                exportArea.classList.add('hidden');
+                return;
+            }
+
+            const route = routesDB.find(r => r.id == routeId);
+            
+            resultCard.classList.remove('opacity-60', 'pointer-events-none', 'grayscale');
+            resultCard.classList.add('ring-1', 'ring-blue-200');
+            exportArea.classList.remove('hidden'); 
+
+            let finalWeight = weightInput || 0;
+
+            if (finalWeight > 0 && finalWeight < route.minWeight) {
+                minWeightMsg.classList.remove('hidden');
+                finalWeight = route.minWeight;
+            } else {
+                minWeightMsg.classList.add('hidden');
+            }
+
+            if (!weightInput) finalWeight = 0;
+
+            // --- RATE & LOCATION LOGIC ---
+            let activeRate = route.priceKg;
+            let displayArrivalPoint = route.country; // Default
+
+            if (cityFee > 0) {
+                // Door Delivery Mode
+                activeRate = cityFee;
+                const cityName = document.getElementById('clientCity').options[document.getElementById('clientCity').selectedIndex].text;
+                displayArrivalPoint = `${route.country} - ${cityName} (عنوان العميل)`;
+            } else if (selectedPortName) {
+                // Port Mode
+                if (portFee > 0) activeRate = portFee; // Use port fee if defined, else use base rate
+                displayArrivalPoint = selectedPortName;
+            } else {
+                // No specific point selected (Base)
+                displayArrivalPoint = "غير محدد (المستودع الرئيسي)";
+            }
+
+            const weightCost = finalWeight * activeRate;
+            const total = weightCost + route.policyFee + pickupFee + packagingFee + cartonFee;
+
+            resRate.innerText = `${activeRate} ريال`;
+            resWeight.innerText = `${finalWeight} Kg`;
+            resTime.innerText = route.duration;
+            resLocation.innerText = route.country;
+            resPort.innerText = displayArrivalPoint; // Updated to show "Arrival Point"
+
+            if (route.policyFee === 0) {
+                resPolicy.innerHTML = '<span class="text-green-600 font-bold"><i class="fa-solid fa-gift ml-1"></i>مجاناً</span>';
+            } else {
+                resPolicy.innerText = `${route.policyFee} ريال`;
+            }
+
+            const rowServices = document.getElementById('rowServices');
+            const servicesTotal = pickupFee + packagingFee + cartonFee;
+            const servicesDetails = document.getElementById('servicesDetails');
+            
+            if (servicesTotal > 0) {
+                rowServices.classList.remove('hidden');
+                document.getElementById('resServicesTotal').innerText = `${servicesTotal} ريال`;
+                
+                let details = [];
+                if (pickupFee > 0) details.push(`استلام (${pickupFee})`);
+                if (packagingFee > 0) details.push(`تغليف (${packagingFee})`);
+                if (cartonFee > 0) details.push(`كرتون (${cartonFee})`);
+                
+                servicesDetails.innerText = details.join(' + ');
+            } else {
+                rowServices.classList.add('hidden');
+            }
+
+            let policyText = route.policyFee > 0 ? `+ ${route.policyFee} بول.` : '+ 0';
+            let extraText = servicesTotal > 0 ? `+ ${servicesTotal} خدمات` : '';
+
+            let formulaText = `Formula: (${finalWeight}kg × ${activeRate}) ${policyText} ${extraText}`;
+            formulaDetails.innerText = formulaText;
+
+            resTotal.innerText = (weightInput > 0 || finalWeight > 0) ? total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : "0.00";
+        }
+
+        // Image Download Logic
+        function downloadQuoteImage() {
+            const element = document.getElementById('resultCard');
+            const btn = document.getElementById('btnDownload');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري إنشاء الصورة...';
+            btn.disabled = true;
+
+            element.classList.add('capture-mode');
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-GB');
+            const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            document.getElementById('exportDate').innerText = `${dateStr} | ${timeStr}`;
+            
+            const headers = element.querySelectorAll('.export-header, .export-footer');
+            const screenOnly = element.querySelectorAll('.screen-only');
+            
+            headers.forEach(el => { el.classList.remove('hidden'); el.classList.add('flex'); });
+            screenOnly.forEach(el => el.classList.add('hidden'));
+
+            html2canvas(element, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                onclone: (clonedDoc) => {
+                    const clonedElement = clonedDoc.getElementById('resultCard');
+                    clonedElement.style.direction = 'rtl';
+                    // We removed the global textAlign='right' to allow specific centering to work better
+                    clonedElement.style.fontFamily = "'Tajawal', sans-serif";
+                    
+                    // Force Center Alignment for Table Headers and Rows
+                    const centeredElements = clonedElement.querySelectorAll('.quote-table-header div, .quote-row div, .quote-row');
+                    centeredElements.forEach(el => {
+                        el.style.textAlign = 'center';
+                        el.style.justifyContent = 'center';
+                        el.style.display = 'flex'; // Ensure flex for justify-content
+                        el.style.alignItems = 'center';
+                        el.style.width = '100%'; // Ensure full width for centering
+                    });
+                }
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Everdex-Quote-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                
+                element.classList.remove('capture-mode');
+                headers.forEach(el => { el.classList.add('hidden'); el.classList.remove('flex'); });
+                screenOnly.forEach(el => el.classList.remove('hidden'));
+
+            }).catch(err => {
+                console.error(err);
+                alert('حدث خطأ أثناء تصدير الصورة');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                
+                element.classList.remove('capture-mode');
+                headers.forEach(el => { el.classList.add('hidden'); });
+                screenOnly.forEach(el => el.classList.remove('hidden'));
+            });
+        }
+    </script>
+</body>
+</html>
